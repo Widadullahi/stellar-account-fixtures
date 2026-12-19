@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-19T13:43Z (capture roots, synthetic manifest ledger and roadmap diagnostics)
+Last updated: 2026-12-19T17:12Z (task 2.83)
 
 A corpus of public Stellar account reads, their provenance, and the validator that keeps
 the provenance honest. Nothing here is a claim about whether an account is well
@@ -36,9 +36,9 @@ empty gap list is gate G2.
 |---|---|---|---|---|
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
-| 2 | Coverage | 80 | 82 | 98% |
+| 2 | Coverage | 81 | 83 | 98% |
 | 3 | Consumer contract | 6 | 7 | 86% |
-| **All phases** | **Readiness total** | **102** | **105** | **97%** |
+| **All phases** | **Readiness total** | **103** | **106** | **97%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -210,6 +210,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 
 - [x] **2.81** Pin relative `validate.py --root` from a foreign working directory (#178) with an absolute script path and exact success output.
 - [x] **2.82** Make stale roadmap checks print only the actionable stderr line while preserving exit 1; current checks remain silent (#181).
+- [x] **2.83** Pin the inclusive 200-character scenario limit (#272). Done when focused tests accept ordinary prose and 200 multibyte characters and reject 201 characters with the documented message.
 
 ### Phase 3: Consumer contract
 
@@ -236,6 +237,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-19 17:12 | Added direct scenario length tests in `tests/test_validatepy_scenario_max.py` (#272) and refreshed the test count and badge. | 2.83 |
 | 2026-12-17 16:40 | Tasks 2.57 to 2.60 (closing #221, #222, #223, #224): pin `READINESS_MAX`, `SUM_ROW`, `Count` and `Count.row` boundary behaviour in `scripts/roadmap_progress.py` with focused unit tests, and regenerate README metrics and badge data. | 2.57, 2.58, 2.59, 2.60 |
 | 2026-12-17 01:16 | Task 2.56 (closing #211): `scripts/roadmap_progress.py` refuses a path that is a directory or does not exist with one stderr line naming the path and exit 2, following the convention `validate.py` already uses, instead of letting an `IsADirectoryError` or `FileNotFoundError` traceback escape. The default path and the exit 1 stale-table path are unchanged. `tests/test_roadmap_progress_bad_path.py` drives both cases as subprocesses. README metrics and badge data were regenerated for the added cases. | 2.56 |
 | 2026-12-16 19:06 | Tasks 2.52 to 2.55 (closing #263, #265, #266, #270): pin `toml_escape`, `capture`, `capture.main` and `manifest.main` boundaries in focused tests. | 2.52, 2.53, 2.54, 2.55 |
