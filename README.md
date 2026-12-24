@@ -75,6 +75,9 @@ SHA-256 of the bytes next to it. `validate.py` recomputes all of that and fails 
 sidecar no longer describes its capture, or if a `shape` label is not visible in the
 bytes.
 
+See [Why this corpus carries no expectations or rule ids](docs/consumers/no-expectations.md)
+for the separation between objective chain data and security evaluation.
+
 ```
 $ python3 validate.py --report
 fixtures/asset-heavy-exchange: has_home_domain, many_balances, master_is_signer, no_data, no_inflation, not_sponsored, single_signer, sponsoring, thresholds_zero
@@ -109,7 +112,7 @@ seed-shaped string (`S...`) is refused by both the capture tool and the validato
 | Indicator | Value | Source |
 |---|---|---|
 | Verified Captures | **15 accounts** (12 Mainnet, 3 Test) | `fixtures/` |
-| Test Suite | **676 passing** | `python -m unittest` |
+| Test Suite | **816 passing** | `python -m unittest` |
 | Integrity Assurance | **SHA-256 sidecars verified** | `validate.py` |
 | Safety Invariant | **Zero secret keys (`S...`)** | Validator enforced |
 <!-- METRICS:END -->
@@ -160,8 +163,16 @@ fixture = Path("stellar-account-fixtures/fixtures/multisig-custody/account.json"
 account = json.loads(fixture.read_text())
 ```
 
+To load every fixture directory in alphabetical order and parse both files together, run [examples/load_every_fixture.py](examples/load_every_fixture.py):
+
+```bash
+python3 examples/load_every_fixture.py
+```
+
 Consumers can pin fixtures by content instead of repository commit using `tools/manifest.py`.
-The tool prints one JSON line per fixture with its `id`, `account_id`, `network`, `ledger`, and `sha256`:
+The tool prints one JSON line per fixture with its `id`, `account_id`, `network`, `ledger`, and `sha256`,
+plus `kind` and `manifest_version`, the version of the record shape (currently `1`), so a consumer can
+refuse a record shape it does not know. There is no header line:
 
 ```bash
 python3 tools/manifest.py
@@ -245,9 +256,12 @@ explain rather than a number to average out. Its first three runs, on 2026-11-05
 run, the run that opened issue #29 with no findings at ledger 5568533, and a run that found
 that issue by its state marker and left it alone. It triggers on `schedule` and
 `workflow_dispatch` only, never on a pull request, and its token can write issues in this
-repository and nothing else. The Gauge commit that action builds has no signer or threshold
-rule yet, so what that read can report today is a flag appearing, a home domain appearing, or
-the account ceasing to exist.
+repository and nothing else. The Gauge commit that action builds has no signer, threshold or
+home domain rule yet, so what that read can report today is a flag appearing or the account
+ceasing to exist. See
+[Weekly posture watch capabilities and limits](docs/consumers/posture-watch.md) for the exact
+workflow mechanics, the three drift categories, the shape-checked expectation fields, the
+`dry_run` input and the triage steps for issue #29.
 
 ## Status and licence
 
@@ -258,10 +272,17 @@ sidecars and the tooling.
 
 Sibling projects: [Gauge](https://github.com/posture-sec/guage), which reads a real Stellar account
 and evaluates rules against it, and
-[Airlock](https://github.com/posture-sec/airlock), which scans Stellar repositories. Both were the
+[Airlock](https://github.com/posture-sec/airlock), which scans Stellar repositories. Each has a
+guide to pointing its tests at this corpus: [Gauge rule tests](docs/consumers/gauge.md), which
+select a fixture by shape label and keep the expectation in Gauge, and
+[Airlock detector tests](docs/consumers/airlock.md), which pair trigger fixtures with
+`default-plain` as the false-positive baseline. Both were the
 reason this corpus exists, and neither has been pointed at these fixtures yet: that is gate G5, and
 until a consumer names the two or more files it reads in its own test suite the sentence above
-describes intent rather than a run.
+describes intent rather than a run. The
+[G5 evidence checklist](docs/consumers/g5-evidence.md) lists the consumer repository, commit,
+fixture paths, test names, command and real output a claim must include before the gate can be
+ticked.
 
 The third sibling is the one this corpus points at rather than the other way round:
 [stellar-posture-watch](https://github.com/posture-sec/stellar-posture-watch) is a scheduled
